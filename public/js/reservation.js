@@ -11,16 +11,21 @@
 
     const state = { restaurant: null, date: $('r-date').value, time: $('slotGrid').dataset.prefill || '', guests: +$('guestStepper').dataset.value || 2, table: null, meals: {} };
     const byId = (id) => data.restaurants.find((r) => r.id === +id) || null;
+    const booked = data.booked || [];
+    // vrai si cette table est déjà réservée à cette date et cette heure
+    const isBooked = (tableId, date, time) => booked.some((b) => b.table_id === tableId && b.date === date && b.time === time);
 
     // ---- Slots: deterministic "busy" times per restaurant/date
+        // ---- Slots : un créneau est complet quand toutes les tables disponibles sont prises
     function renderSlots() {
         const r = state.restaurant;
-        const seed = r ? r.id * 3 + (state.date ? +state.date.slice(-2) : 0) : 0;
-        document.querySelectorAll('#slotGrid .slot').forEach((b, i) => {
-            const busy = r && (i * 7 + seed) % 6 === 0;
+        document.querySelectorAll('#slotGrid .slot').forEach((b) => {
+            const time = b.dataset.time;
+            const free = r ? r.tables.filter((t) => t.available && !isBooked(t.id, state.date, time)) : [];
+            const busy = r && state.date && free.length === 0;
             b.disabled = !!busy;
-            if (busy && state.time === b.dataset.time) state.time = '';
-            b.classList.toggle('active', state.time === b.dataset.time);
+            if (busy && state.time === time) state.time = '';
+            b.classList.toggle('active', state.time === time);
         });
     }
 
@@ -29,11 +34,12 @@
         const g = $('tableGrid');
         if (!state.restaurant) { g.innerHTML = '<p class="text-muted mb-0">Select a restaurant first.</p>'; return; }
         const tables = state.restaurant.tables;
-        if (state.table && (!tables.find((t) => t.id === state.table.id) || state.table.capacity < state.guests)) state.table = null;
-        g.innerHTML = tables.map((t) => {
-            const disabled = !t.available || t.capacity < state.guests;
+        if (state.table && (!tables.find((t) => t.id === state.table.id) || state.table.capacity < state.guests || isBooked(state.table.id, state.date, state.time))) state.table = null;        g.innerHTML = tables.map((t) => {
+           
+            const taken = isBooked(t.id, state.date, state.time);
+            const disabled = !t.available || t.capacity < state.guests || taken;
             return `<button type="button" class="table-opt ${state.table?.id === t.id ? 'active' : ''}" data-id="${t.id}" ${disabled ? 'disabled' : ''}>
-                <i class="fa-solid fa-chair"></i><strong>${esc(t.name)}</strong><small>${t.capacity} seats · ${esc(t.zone)}</small>${!t.available ? '<small>Unavailable</small>' : ''}</button>`;
+                <i class="fa-solid fa-chair"></i><strong>${esc(t.name)}</strong><small>${t.capacity} seats · ${esc(t.zone)}</small>${!t.available ? '<small>Unavailable</small>' : taken ? '<small>Booked</small>' : ''}</button>`;
         }).join('');
     }
 
@@ -84,8 +90,18 @@
         const missing = !state.restaurant ? 'Please choose a restaurant.' : !state.date ? 'Please select a date.' : !state.time ? 'Please select a time.' : !state.table ? 'Please choose a table.' : '';
         err.classList.toggle('d-none', !missing); err.textContent = missing;
         if (missing) return;
-        $('refCode').textContent = 'RSV-' + String(Math.floor(10000 + Math.random() * 89999));
-        new bootstrap.Modal($('successModal')).show();
+               // on remplit le formulaire caché, puis on l'envoie au serveur
+        $('f-restaurant').value = state.restaurant.id;
+        $('f-table').value = state.table.id;
+        $('f-date').value = state.date;
+        $('f-time').value = state.time;
+        $('f-guests').value = state.guests;
+        $('f-notes').value = $('r-notes').value;
+        $('f-meals').innerHTML = Object.entries(state.meals)
+            .filter(([id, qty]) => qty > 0)
+            .map(([id, qty]) => `<input type="hidden" name="meals[${id}]" value="${qty}">`)
+            .join('');
+        $('reservation-form').submit();
     });
 
     // ---- Init

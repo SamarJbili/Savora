@@ -12,8 +12,20 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        
+    // Redirection des visiteurs vers notre page Login
+    $middleware->redirectGuestsTo(
+        fn () => route('website.login')
+    );
+
+    // Déclaration du middleware admin
+    $middleware->alias([
+        'admin' => \App\Http\Middleware\AdminOnly::class,
+    ]);
     })
+
+
+
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

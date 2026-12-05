@@ -11,12 +11,12 @@
     <div class="container">
         <div class="row g-4">
             <div class="col-lg-8">
-                {{-- 1. Restaurant --}}
+                {{--   1. Restaurant   --}}
                 <div class="res-card">
                     <h3><span class="n">1</span> Choose a restaurant</h3>
                     <select class="form-select" id="r-restaurant">
                         <option value="">Select a restaurant…</option>
-                        @foreach ($restaurants as $r) <option value="{{ $r['id'] }}" @selected($selected === $r['id'])>{{ $r['name'] }} — {{ $r['location'] }}</option> @endforeach
+                        @foreach ($restaurants as $r) <option value="{{ $r['id'] }}" @selected((int) old('restaurant_id', $selected) === (int) $r['id'])>{{ $r['name'] }} — {{ $r['location'] }}</option> @endforeach
                     </select>
                 </div>
 
@@ -26,11 +26,11 @@
                     <div class="row g-3">
                         <div class="col-md-5">
                             <label class="form-label" for="r-date">Reservation date</label>
-                            <input type="date" id="r-date" class="form-control" value="{{ $prefill['date'] ?? '' }}" data-min-today>
+                            <input type="date" id="r-date" class="form-control" value="{{ old('date', $prefill['date'] ?? '') }}" data-min-today>
                         </div>
                         <div class="col-12">
                             <label class="form-label">Available times</label>
-                            <div class="slot-grid" id="slotGrid" data-prefill="{{ $prefill['time'] ?? '' }}">
+                            <div class="slot-grid" id="slotGrid" data-prefill="{{ old('time', $prefill['time'] ?? '') }}">
                                 @foreach ($slots as $slot) <button type="button" class="slot" data-time="{{ $slot }}">{{ $slot }}</button> @endforeach
                             </div>
                             <small class="text-muted d-block mt-2">Crossed-out times are fully booked.</small>
@@ -41,9 +41,9 @@
                 {{-- 3. Guests --}}
                 <div class="res-card">
                     <h3><span class="n">3</span> Number of guests</h3>
-                    <div class="stepper" id="guestStepper" data-value="{{ $prefill['guests'] ?? 2 }}">
+                    <div class="stepper" id="guestStepper" data-value="{{ old('guests', $prefill['guests'] ?? 2) }}">
                         <button type="button" data-step="-1" aria-label="Fewer guests"><i class="fa-solid fa-minus"></i></button>
-                        <output id="guestCount">{{ $prefill['guests'] ?? 2 }}</output>
+                        <output id="guestCount">{{ old('guests', $prefill['guests'] ?? 2) }}</output>
                         <button type="button" data-step="1" aria-label="More guests"><i class="fa-solid fa-plus"></i></button>
                     </div>
                     <span class="text-muted ms-2">guests (max. 10)</span>
@@ -63,7 +63,7 @@
 
                 <div class="res-card">
                     <label class="form-label" for="r-notes">Special requests</label>
-                    <textarea id="r-notes" rows="3" class="form-control" placeholder="Allergies, birthday, high chair…"></textarea>
+                    <textarea id="r-notes" rows="3" class="form-control" placeholder="Allergies, birthday, high chair…">{{ old('notes') }}</textarea>
                 </div>
             </div>
 
@@ -87,20 +87,26 @@
     </div>
 </section>
 
-{{-- Success modal --}}
-<div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 rounded-4 text-center p-4">
-        <div class="mx-auto mb-3 rounded-circle bg-success-subtle text-success d-grid" style="width:80px;height:80px;place-items:center;font-size:2rem"><i class="fa-solid fa-check"></i></div>
-        <h2 class="h3">Reservation confirmed!</h2>
-        <p class="text-muted mb-1">Your reference</p><p class="fw-bold fs-5 text-accent" id="refCode">RSV-00000</p>
-        <p class="small text-muted">A confirmation will be sent by email once the backend is connected.</p>
-        <a href="{{ route('website.reservations') }}" class="btn btn-green">View my reservations</a>
-    </div></div>
-</div>
+{{-- Formulaire caché : le JS le remplit puis l'envoie --}}
+<form method="POST" action="{{ route('website.reservation.store') }}" id="reservation-form">
+    @csrf
+    <input type="hidden" name="restaurant_id" id="f-restaurant">
+    <input type="hidden" name="table_id" id="f-table">
+    <input type="hidden" name="date" id="f-date">
+    <input type="hidden" name="time" id="f-time">
+    <input type="hidden" name="guests" id="f-guests">
+    <input type="hidden" name="notes" id="f-notes">
+    <div id="f-meals"></div>
+</form>
 
 <script type="application/json" id="reservation-data">@json(['restaurants' => $restaurants, 'selected' => $selected])</script>
+
+
 @endsection
 
 @push('scripts')
+<script type="application/json" id="reservation-data">
+    @json(['restaurants' => $restaurants, 'selected' => $selected, 'booked' => $booked])
+</script>
 <script src="{{ asset('js/reservation.js') }}"></script>
 @endpush

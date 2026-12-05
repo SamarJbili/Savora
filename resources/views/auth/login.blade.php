@@ -11,16 +11,42 @@
             <h1>Login</h1>
             <p class="text-muted mb-4">Enter your credentials to access your account.</p>
             {{-- TODO backend : action="{{ route('login') }}" method="POST" + @csrf --}}
-            <form action="#" method="POST" data-demo-redirect="{{ route('website.reservations') }}" novalidate>
-                @csrf
-                <x-form.field name="email" label="Email address" type="email" icon="fa-envelope" placeholder="you@example.com" required />
-                <x-form.field name="password" label="Password" type="password" icon="fa-lock" placeholder="••••••••" required />
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <div class="form-check"><input class="form-check-input" type="checkbox" id="remember"><label class="form-check-label small" for="remember">Remember me</label></div>
-                    <a href="#" class="small text-accent text-decoration-none">Forgot password?</a>
-                </div>
-                <button class="btn btn-accent w-100 py-2" type="submit">Sign in</button>
-            </form>
+            
+<form method="POST" action="{{ route('website.login.submit') }}">
+    @csrf
+
+    <x-form.field
+        name="email"
+        label="Email address"
+        type="email"
+        required
+    />
+
+    <x-form.field
+        name="password"
+        label="Password"
+        type="password"
+        required
+    />
+
+    <div class="form-check mb-3">
+        <input
+            type="checkbox"
+            name="remember"
+            id="remember"
+            value="1"
+            class="form-check-input"
+        >
+        <label for="remember" class="form-check-label">
+            Remember me
+        </label>
+    </div>
+
+    <button type="submit" class="btn btn-accent w-100">
+        Sign in
+    </button>
+</form>
+
             <p class="text-center mt-4 mb-0 text-muted">New here? <a href="{{ route('website.register') }}" class="fw-semibold text-accent text-decoration-none">Create an account</a></p>
         </div>
     </div>

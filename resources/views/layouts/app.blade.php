@@ -16,7 +16,30 @@
 <body class="@yield('body_class')">
     <x-navbar />
 
-    <main>
+        <main>
+        <div class="container pt-3">
+            @if (session('success'))
+                <x-alert>
+                    {{ session('success') }}
+                </x-alert>
+            @endif
+            @if (session('error'))
+                <x-alert type="danger">
+                    {{ session('error') }}
+                </x-alert>
+            @endif
+            @if ($errors->any())
+                <x-alert type="danger">
+                    <p class="fw-semibold mb-1">Le formulaire contient des erreurs :</p>
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </x-alert>
+            @endif
+        </div>
+
         @yield('content')
     </main>
 

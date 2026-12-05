@@ -43,14 +43,7 @@
     }));
 
     // Demo auth forms: validate then redirect (no backend yet)
-    $$('form[data-demo-redirect]').forEach((form) => form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const pw = form.querySelector('#password'), pc = form.querySelector('#password_confirmation');
-        if (!form.checkValidity()) { form.classList.add('was-validated'); return showToast('Please fill in all required fields.', 'danger'); }
-        if (pc && pw.value !== pc.value) return showToast('Passwords do not match.', 'danger');
-        showToast('Success! Redirecting…');
-        setTimeout(() => (location.href = form.dataset.demoRedirect), 800);
-    }));
+   
 
     // Restaurants page: client-side filters
     const grid = $('#restaurantGrid');
