@@ -1,0 +1,33 @@
+<?php
+
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\WebsiteController;
+use Illuminate\Support\Facades\Route;
+
+// ───────────── Site public ─────────────
+Route::get('/', [WebsiteController::class, 'index'])->name('website.index');
+Route::get('/restaurants', [WebsiteController::class, 'restaurants'])->name('website.restaurants');
+Route::get('/restaurants/{id}', [WebsiteController::class, 'restaurant'])->whereNumber('id')->name('website.restaurant');
+Route::get('/reservation/{restaurant?}', [WebsiteController::class, 'reservation'])->whereNumber('restaurant')->name('website.reservation');
+Route::get('/my-reservations', [WebsiteController::class, 'myReservations'])->name('website.reservations');
+Route::get('/login', [WebsiteController::class, 'login'])->name('website.login');
+Route::get('/register', [WebsiteController::class, 'register'])->name('website.register');
+// Le lien « Menu » de la navbar pointe vers la liste des restaurants (ancre #menu de la page d'accueil).
+
+// ───────────── Back-office ─────────────
+// TODO backend : ajouter le middleware ['auth', 'admin'] et les routes POST/PUT/DELETE.
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('restaurants', [Admin\RestaurantController::class, 'index'])->name('restaurants.index');
+    Route::get('restaurants/create', [Admin\RestaurantController::class, 'create'])->name('restaurants.create');
+    Route::get('restaurants/{id}/edit', [Admin\RestaurantController::class, 'edit'])->name('restaurants.edit');
+    Route::get('tables', [Admin\TableController::class, 'index'])->name('tables.index');
+    Route::get('meals', [Admin\MealController::class, 'index'])->name('meals.index');
+    Route::get('meals/create', [Admin\MealController::class, 'create'])->name('meals.create');
+    Route::get('meals/{id}/edit', [Admin\MealController::class, 'edit'])->name('meals.edit');
+    Route::get('reservations', [Admin\ReservationController::class, 'index'])->name('reservations.index');
+    Route::get('reservations/{id}', [Admin\ReservationController::class, 'show'])->name('reservations.show');
+    Route::get('customers', [Admin\CustomerController::class, 'index'])->name('customers.index');
+    Route::get('customers/{id}', [Admin\CustomerController::class, 'show'])->name('customers.show');
+    Route::get('profile', [Admin\ProfileController::class, 'edit'])->name('profile');
+});
