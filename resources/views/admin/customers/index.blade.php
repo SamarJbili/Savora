@@ -15,12 +15,19 @@
             <tbody>
                 @foreach ($customers as $c)
                     <tr data-row>
-                        <td><div class="d-flex align-items-center gap-3"><img class="avatar" src="{{ $c['avatar'] }}" alt="" onerror="this.onerror=null;this.src='{{ asset('images/logo.svg') }}'"><div><strong>{{ $c['name'] }}</strong><div class="small text-muted">{{ $c['email'] }}</div></div></div></td>
-                        <td>{{ $c['phone'] }}</td>
-                        <td>{{ date('d M Y', strtotime($c['joined'])) }}</td>
-                        <td><span class="badge text-bg-light">{{ $c['reservations_count'] }}</span></td>
-                        <td data-value="{{ $c['active'] ? 'active' : 'inactive' }}"><div class="form-check form-switch d-flex align-items-center gap-2"><input class="form-check-input" type="checkbox" data-switch data-on="active" data-off="inactive" @checked($c['active'])><span class="small" data-switch-label>{{ $c['active'] ? 'active' : 'inactive' }}</span></div></td>
-                        <td class="text-end"><a href="{{ route('admin.customers.show', $c['id']) }}" class="action-btn" title="View profile"><i class="fa-regular fa-eye"></i></a></td>
+                        <td><div class="d-flex align-items-center gap-3"><img class="avatar" src="{{ asset('images/logo.svg') }}" alt="" onerror="this.onerror=null;this.src='{{ asset('images/logo.svg') }}'"><div><strong>{{ $c->name }}</strong><div class="small text-muted">{{ $c->email }}</div></div></div></td>
+                        <td>{{ $c->phone ?? '—' }}</td>
+                        <td>{{ $c->created_at->format('d M Y') }}</td>
+                        <td><span class="badge text-bg-light">{{ $c->reservations->count() }}</span></td>
+                        <td data-value="{{ $c->is_active ? 'active' : 'inactive' }}">
+                            <form method="POST" action="{{ route('admin.customers.toggle', $c) }}" class="form-check form-switch d-flex align-items-center gap-2">
+                                @csrf
+                                @method('PATCH')
+                                <input class="form-check-input" type="checkbox" onchange="this.form.submit()" @checked($c->is_active)>
+                                <span class="small">{{ $c->is_active ? 'active' : 'inactive' }}</span>
+                            </form>
+                        </td>
+                        <td class="text-end"><a href="{{ route('admin.customers.show', $c) }}" class="action-btn" title="View profile"><i class="fa-regular fa-eye"></i></a></td>
                     </tr>
                 @endforeach
             </tbody>

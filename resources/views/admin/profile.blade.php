@@ -3,7 +3,10 @@
 
 @section('content')
 <x-admin.page-header title="My profile" subtitle="Manage your administrator account.">
-    <a href="{{ route('website.login') }}" class="btn btn-outline-danger"><i class="fa-solid fa-right-from-bracket me-1"></i> Logout</a>
+    <form method="POST" action="{{ route('website.logout') }}">
+        @csrf
+        <button type="submit" class="btn btn-outline-danger"><i class="fa-solid fa-right-from-bracket me-1"></i> Logout</button>
+    </form>
 </x-admin.page-header>
 
 <div class="row g-4">

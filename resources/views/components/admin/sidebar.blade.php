@@ -27,6 +27,9 @@
     </nav>
     <div class="sidebar-foot">
         <a href="{{ route('website.index') }}" class="nav-link" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> View website</a>
-        <a href="{{ route('website.login') }}" class="nav-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+               <form method="POST" action="{{ route('website.logout') }}">
+            @csrf
+            <button type="submit" class="nav-link w-100 border-0 bg-transparent"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </form>
     </div>
 </aside>

@@ -79,6 +79,7 @@ class ReservationController extends Controller
 
         return view('website.my-reservations', compact('upcoming', 'past'));
     }
+    
 
     // Enregistre la réservation (POST /reservation)
     public function store(Request $request)

@@ -78,17 +78,7 @@
         });
     }
 
-    // ---------------- Reservation status actions ----------------
-    const labels = { confirm: 'confirmed', reject: 'rejected', cancel: 'cancelled' };
-    document.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-action]'); if (!b || !labels[b.dataset.action]) return;
-        e.preventDefault();
-        const scope = b.closest('[data-row]') || b.closest('[data-status-scope]');
-        const status = labels[b.dataset.action];
-        $$('[data-status-badge]', scope).forEach((x) => { x.className = `badge-soft badge-${status}`; x.textContent = status; });
-        const cell = $('[data-status-cell]', scope); if (cell) cell.dataset.value = status;
-        showToast(`Reservation ${status}.`, status === 'confirmed' ? 'success' : 'secondary');
-    });
+    
 
     // ---------------- Generic switches (availability / account active) ----------------
     document.addEventListener('change', (e) => {

@@ -21,7 +21,12 @@
                 <li><a class="dropdown-item" href="{{ route('admin.profile') }}"><i class="fa-regular fa-user me-2"></i> My profile</a></li>
                 <li><a class="dropdown-item" href="{{ route('website.index') }}"><i class="fa-solid fa-globe me-2"></i> View website</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item text-danger" href="{{ route('website.login') }}"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</a></li>
+                                <li>
+                    <form method="POST" action="{{ route('website.logout') }}">
+                        @csrf
+                        <button type="submit" class="dropdown-item text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</button>
+                    </form>
+                </li>
             </ul>
         </div>
     </div>

@@ -44,8 +44,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('meals/create', [Admin\MealController::class, 'create'])->name('meals.create');
     Route::get('meals/{id}/edit', [Admin\MealController::class, 'edit'])->name('meals.edit');
     Route::get('reservations', [Admin\ReservationController::class, 'index'])->name('reservations.index');
-    Route::get('reservations/{id}', [Admin\ReservationController::class, 'show'])->name('reservations.show');
+    Route::get('reservations/{reservation}', [Admin\ReservationController::class, 'show'])->name('reservations.show');
+    Route::patch('reservations/{reservation}/status', [Admin\ReservationController::class, 'updateStatus'])->name('reservations.status');
     Route::get('customers', [Admin\CustomerController::class, 'index'])->name('customers.index');
-    Route::get('customers/{id}', [Admin\CustomerController::class, 'show'])->name('customers.show');
+    Route::get('customers/{customer}', [Admin\CustomerController::class, 'show'])->name('customers.show');
+    Route::patch('customers/{customer}/toggle', [Admin\CustomerController::class, 'toggle'])->name('customers.toggle');
     Route::get('profile', [Admin\ProfileController::class, 'edit'])->name('profile');
 });

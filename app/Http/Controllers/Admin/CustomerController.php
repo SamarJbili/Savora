@@ -3,23 +3,34 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\DummyData;
+use App\Models\User;
 
 class CustomerController extends Controller
 {
     public function index()
     {
-        $reservations = DummyData::reservations();
-        $customers = array_map(fn ($c) => $c + ['reservations_count' => count(array_filter($reservations, fn ($r) => $r['customer_id'] === $c['id']))], DummyData::customers());
+        $customers = User::where('role', 'customer')->with('reservations')->latest()->get();
 
-        return view('admin.customers.index', ['customers' => array_values($customers)]);
+        return view('admin.customers.index', compact('customers'));
     }
 
-    public function show(int $id)
+    public function show(User $customer)
     {
-        abort_unless($customer = DummyData::customers()[$id] ?? null, 404);
-        $reservations = array_values(array_filter(DummyData::reservations(), fn ($r) => $r['customer_id'] === $id));
+        abort_unless($customer->role === 'customer', 404);
+
+        $reservations = $customer->reservations()->with('restaurant')->orderByDesc('date')->get();
 
         return view('admin.customers.show', compact('customer', 'reservations'));
+    }
+
+    // Active ou désactive le compte d'un client
+    public function toggle(User $customer)
+    {
+        // on ne désactive jamais un administrateur
+        abort_unless($customer->role === 'customer', 403);
+
+        $customer->update(['is_active' => !$customer->is_active]);
+
+        return back()->with('success', 'Le compte de ' . $customer->name . ' est maintenant ' . ($customer->is_active ? 'actif' : 'inactif') . '.');
     }
 }
